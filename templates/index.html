@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Predictive Maintenance | Hardware Terminal</title>
+    <!-- Modern Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Matte Dark Metal Palette */
+            --bg-base: #121214;
+            --panel-gradient: linear-gradient(135deg, #222227 0%, #17171a 100%);
+            --inset-bg: #0a0a0c;
+            
+            /* Highlights and Shadows for 3D realism */
+            --light-edge: rgba(255, 255, 255, 0.06);
+            --dark-shadow: rgba(0, 0, 0, 0.9);
+            
+            /* glowing LEDs */
+            --led-off: #2a2a2a;
+            --led-cyan: #00e5ff;
+            --led-red: #ff3333;
+            --led-green: #39ff14;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-base);
+            /* Subtle brushed metal / carbon texture */
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(255,255,255,0.03) 0%, transparent 60%),
+                repeating-linear-gradient(45deg, transparent, transparent 2px, rgba(0,0,0,0.01) 2px, rgba(0,0,0,0.01) 4px);
+            font-family: 'Inter', sans-serif;
+            color: #d1d1d1;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* The Hardware Console */
+        .hardware-console {
+            background: var(--panel-gradient);
+            padding: 3rem;
+            border-radius: 20px;
+            border: 1px solid #2a2a30;
+            width: 100%;
+            max-width: 480px;
+            
+            /* Tactical 3D pop using shadow layering */
+            box-shadow: 
+                -8px -8px 20px rgba(255, 255, 255, 0.02),
+                15px 15px 35px rgba(0, 0, 0, 0.8),
+                inset 1px 1px 2px rgba(255, 255, 255, 0.05),
+                inset -1px -1px 2px rgba(0, 0, 0, 0.4);
+            
+            position: relative;
+        }
+
+        /* Adding screws to the corners to look hyper-realistic */
+        .screw {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: linear-gradient(135deg, #333, #111);
+            border-radius: 50%;
+            box-shadow: inset 1px 1px 2px rgba(255,255,255,0.1), 1px 1px 3px rgba(0,0,0,0.8);
+        }
+        .screw::before {
+            content: '';
+            position: absolute;
+            top: 4px; left: 2px; right: 2px; height: 2px;
+            background: #0a0a0c;
+            transform: rotate(45deg);
+        }
+        .screw.tl { top: 20px; left: 20px; transform: rotate(15deg); }
+        .screw.tr { top: 20px; right: 20px; transform: rotate(70deg); }
+        .screw.bl { bottom: 20px; left: 20px; transform: rotate(-25deg); }
+        .screw.br { bottom: 20px; right: 20px; transform: rotate(115deg); }
+
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            border-bottom: 2px solid #1a1a1f;
+            padding-bottom: 1rem;
+            box-shadow: 0 2px 0 rgba(255,255,255,0.02);
+        }
+
+        h1 {
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 0;
+            color: #eeeeee;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+        }
+
+        header p {
+            margin: 0.5rem 0 0 0;
+            font-size: 0.85rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-group {
+            margin-bottom: 2rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: #9a9a9a;
+            margin-bottom: 0.5rem;
+            letter-spacing: 1.5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Realistic Digital Screen Inputs */
+        input {
+            appearance: none;
+            width: 100%;
+            padding: 1rem 1.2rem;
+            background: var(--inset-bg);
+            border: 1px solid #000;
+            border-radius: 8px;
+            box-sizing: border-box;
+            
+            font-family: 'Chakra Petch', monospace;
+            font-size: 1.2rem;
+            color: var(--led-cyan);
+            text-shadow: 0 0 8px rgba(0, 229, 255, 0.4);
+            
+            /* Deep inset 3D effect */
+            box-shadow: 
+                inset 4px 4px 10px rgba(0, 0, 0, 0.8),
+                inset -2px -2px 5px rgba(255, 255, 255, 0.03),
+                0 1px 1px rgba(255,255,255,0.05);
+
+            transition: text-shadow 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            color: #ffffff;
+            text-shadow: 0 0 12px var(--led-cyan), 0 0 2px var(--led-cyan);
+        }
+
+        input::-webkit-inner-spin-button {
+            display: none;
+        }
+
+        /* Tactile Hardware Button */
+        button {
+            width: 100%;
+            padding: 1.2rem;
+            background: linear-gradient(135deg, #2a2a32 0%, #1c1c20 100%);
+            border: 1px solid #111;
+            border-radius: 12px;
+            
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #eee;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            
+            /* Realistic thick hardware button shadow */
+            box-shadow: 
+                -4px -4px 10px rgba(255, 255, 255, 0.03),
+                6px 6px 15px rgba(0, 0, 0, 0.6),
+                inset 1px 1px 1px rgba(255, 255, 255, 0.1),
+                inset -1px -1px 2px rgba(0, 0, 0, 0.5);
+                
+            transition: all 0.1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 1rem;
+        }
+
+        button:active {
+            transform: translateY(2px);
+            /* When pressed, the button is pushed in */
+            box-shadow: 
+                inset 4px 4px 8px rgba(0, 0, 0, 0.8),
+                inset -2px -2px 4px rgba(255, 255, 255, 0.03);
+            background: #1c1c20;
+        }
+
+        button:disabled {
+            opacity: 0.8;
+            cursor: not-allowed;
+            color: #888;
+        }
+
+        /* LED Display Panel */
+        .status-panel {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: var(--inset-bg);
+            border-radius: 10px;
+            border: 1px solid #000;
+            box-shadow: 
+                inset 5px 5px 15px rgba(0,0,0,0.9),
+                0 1px 1px rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .led-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            padding-right: 1.5rem;
+            border-right: 2px solid #1a1a1f;
+        }
+
+        .led-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #666;
+        }
+
+        /* Hyper-realistic LED diodes */
+        .led {
+            width: 14px;
+            height: 14px;
+            background: var(--led-off);
+            border-radius: 50%;
+            border: 1px solid #000;
+            box-shadow: 
+                inset 2px 2px 4px rgba(0,0,0,0.6),
+                inset -1px -1px 2px rgba(255,255,255,0.1),
+                0 0 2px #000;
+            transition: all 0.3s ease;
+        }
+
+        /* Active LED States */
+        .led.active-green {
+            background: var(--led-green);
+            box-shadow: 
+                inset 1px 1px 3px rgba(255,255,255,0.8),
+                inset -2px -2px 4px rgba(0,0,0,0.4),
+                0 0 10px var(--led-green), 
+                0 0 20px var(--led-green);
+        }
+
+        .led.active-red {
+            background: var(--led-red);
+            box-shadow: 
+                inset 1px 1px 3px rgba(255,255,255,0.8),
+                inset -2px -2px 4px rgba(0,0,0,0.4),
+                0 0 10px var(--led-red), 
+                0 0 25px var(--led-red),
+                0 0 40px rgba(255, 51, 51, 0.4);
+        }
+
+        .led.active-cyan {
+            background: var(--led-cyan);
+            box-shadow: 
+                inset 1px 1px 3px rgba(255,255,255,0.8),
+                inset -2px -2px 4px rgba(0,0,0,0.4),
+                0 0 10px var(--led-cyan), 
+                0 0 20px var(--led-cyan);
+            animation: pulse-cyan 1s infinite alternate;
+        }
+
+        @keyframes pulse-cyan {
+            from { box-shadow: 0 0 10px var(--led-cyan), 0 0 20px var(--led-cyan); }
+            to { box-shadow: 0 0 5px var(--led-cyan), 0 0 10px var(--led-cyan); }
+        }
+
+        #result-text {
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 1.1rem;
+            color: #444; /* Default off state color */
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .text-glow-red {
+            color: #ff5555 !important;
+            text-shadow: 0 0 10px rgba(255, 51, 51, 0.5);
+        }
+
+        .text-glow-green {
+            color: #55ff55 !important;
+            text-shadow: 0 0 10px rgba(57, 255, 20, 0.5);
+        }
+
+        /* Activity Indicator on the button */
+        .btn-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #444;
+            box-shadow: inset 1px 1px 2px rgba(0,0,0,0.8);
+        }
+
+    </style>
+</head>
+<body>
+
+    <main class="hardware-console">
+        <!-- Stylistic screws -->
+        <div class="screw tl"></div>
+        <div class="screw tr"></div>
+        <div class="screw bl"></div>
+        <div class="screw br"></div>
+
+        <header>
+            <h1>System Diagnostics</h1>
+            <p>Predictive Maintenance Terminal</p>
+        </header>
+
+        <form id="sensor-form">
+            <div class="input-group">
+                <label for="temperature">
+                    <span>Temp. Probe (°C)</span>
+                    <span>OP. RANGE: 30-40</span>
+                </label>
+                <input type="number" step="0.1" id="temperature" required value="35.5">
+            </div>
+            
+            <div class="input-group">
+                <label for="vibration">
+                    <span>Vibration (mm/s)</span>
+                    <span>OP. RANGE: 0.1-1.0</span>
+                </label>
+                <input type="number" step="0.01" id="vibration" required value="0.55">
+            </div>
+            
+            <div class="input-group">
+                <label for="current">
+                    <span>Motor Current (A)</span>
+                    <span>OP. RANGE: 400-600</span>
+                </label>
+                <input type="number" step="1" id="current" required value="500">
+            </div>
+
+            <button type="submit" id="submit-btn">
+                <div class="btn-indicator" id="btn-led"></div>
+                Execute Scan
+            </button>
+        </form>
+
+        <div class="status-panel">
+            <div class="led-container">
+                <div class="led-group">
+                    <div class="led" id="led-normal"></div>
+                    Normal
+                </div>
+                <div class="led-group">
+                    <div class="led" id="led-fault"></div>
+                    Fault
+                </div>
+            </div>
+            <div id="result-text">
+                SYSTEM STANDBY...
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.getElementById('sensor-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const btn = document.getElementById('submit-btn');
+            const btnLed = document.getElementById('btn-led');
+            const ledNormal = document.getElementById('led-normal');
+            const ledFault = document.getElementById('led-fault');
+            const resultText = document.getElementById('result-text');
+
+            // Reset States
+            btn.disabled = true;
+            btnLed.classList.add('active-cyan');
+            ledNormal.className = 'led';
+            ledFault.className = 'led';
+            resultText.className = '';
+            resultText.textContent = 'ANALYZING...';
+            
+            const data = {
+                temperature: parseFloat(document.getElementById('temperature').value),
+                vibration: parseFloat(document.getElementById('vibration').value),
+                current: parseFloat(document.getElementById('current').value)
+            };
+
+            try {
+                // Simulate processing time
+                await new Promise(resolve => setTimeout(resolve, 800));
+
+                const apiUrl = window.location.protocol === 'file:' ? 'http://127.0.0.1:5000/predict' : '/predict';
+                
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    if (result.Prediction && result.Prediction.toLowerCase().includes("failure")) {
+                        ledFault.classList.add('active-red');
+                        resultText.classList.add('text-glow-red');
+                        resultText.textContent = "CRITICAL: MACHINE FAILURE PREDICTED";
+                    } else {
+                        ledNormal.classList.add('active-green');
+                        resultText.classList.add('text-glow-green');
+                        resultText.textContent = "STATUS: RUNNING NORMALLY";
+                    }
+                } else {
+                    ledFault.classList.add('active-red');
+                    resultText.classList.add('text-glow-red');
+                    resultText.textContent = "ERR: " + (result.Error || "SYSTEM ERROR");
+                }
+
+            } catch (err) {
+                console.error(err);
+                ledFault.classList.add('active-red');
+                resultText.classList.add('text-glow-red');
+                resultText.textContent = "ERR: CONNECTION TIMEOUT";
+            } finally {
+                btn.disabled = false;
+                btnLed.classList.remove('active-cyan');
+            }
+        });
+    </script>
+</body>
+</html>
